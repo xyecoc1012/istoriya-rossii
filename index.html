@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#201914">
+<title>История российской государственности — интерактивная лента времени</title>
+<style>
+:root{--bg:#f1e7d2;--paper:#fffaf0;--ink:#2a211b;--muted:#766858;--accent:#8d2635;--gold:#bd8b36;--line:#cbb99b;--shadow:0 12px 34px #34231618}
+:root.dark{--bg:#171716;--paper:#242321;--ink:#f2e9da;--muted:#b8aa96;--accent:#e0a0a0;--gold:#d4ae62;--line:#51483b;--shadow:0 12px 34px #0007}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;transition:.25s}
+header{padding:58px 22px 40px;text-align:center;background:linear-gradient(125deg,#321d20,#6d2830 52%,#a66e36);color:#fff7e9;position:relative;overflow:hidden}
+header:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,#ffffff22,transparent 28%),radial-gradient(circle at 90% 80%,#e8c17a22,transparent 30%);pointer-events:none}
+.eyebrow{letter-spacing:.22em;text-transform:uppercase;font:600 11px Arial,sans-serif;color:#e7c98c}
+h1{font-size:clamp(30px,5vw,58px);line-height:1.04;margin:16px auto;max-width:900px;font-weight:600}
+.sub{font:15px/1.6 Arial,sans-serif;color:#f0dfc7;max-width:720px;margin:0 auto}
+.tools{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:18px 14px;background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+input,select,button{font:14px Arial,sans-serif;border:1px solid var(--line);border-radius:999px;padding:11px 15px;background:var(--bg);color:var(--ink)}
+input{width:min(330px,90vw)}button{cursor:pointer}button:hover{border-color:var(--gold)}
+main{max-width:1180px;margin:0 auto;padding:34px 20px 70px}
+.intro{text-align:center;max-width:760px;margin:0 auto 34px;color:var(--muted);font:15px/1.65 Arial,sans-serif}
+.era{margin:42px 0 18px;display:flex;align-items:center;gap:14px;color:var(--accent);font:700 12px Arial,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.era:after{content:"";height:1px;background:var(--line);flex:1}
+.timeline{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.timeline:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line);transform:translateX(-50%);display:none}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-width:0}
+.photo-wrap{height:230px;background:linear-gradient(135deg,#d7c5a5,#8b6a4b);overflow:hidden;position:relative}
+.photo-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card:hover .photo-wrap img{transform:scale(1.035)}
+.photo-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;text-align:center;padding:25px;color:#fff;font:14px/1.5 Arial,sans-serif;background:linear-gradient(135deg,#4b3030,#9a7145)}
+.content{padding:20px 22px 18px;display:flex;flex-direction:column;flex:1}
+.date{font:700 12px Arial,sans-serif;letter-spacing:.12em;color:var(--accent);text-transform:uppercase}
+h2{font-size:22px;line-height:1.18;margin:9px 0 12px}
+.desc{font:14px/1.65 Arial,sans-serif;color:var(--muted);margin:0 0 16px}
+.source{font:12px Arial,sans-serif;color:var(--gold);text-decoration:none;margin-top:auto;align-self:flex-start;border-bottom:1px dotted currentColor;padding-bottom:3px}
+.source:hover{color:var(--accent)}
+footer{text-align:center;padding:28px 20px 42px;color:var(--muted);font:12px/1.6 Arial,sans-serif}
+.hidden{display:none!important}
+@media(max-width:720px){header{padding:42px 18px 32px}.tools{position:static}main{padding:24px 13px 50px}.timeline{grid-template-columns:1fr;gap:16px}.photo-wrap{height:220px}h2{font-size:21px}.content{padding:18px}}
+@media(min-width:1100px){.timeline{grid-template-columns:repeat(3,minmax(0,1fr))}.photo-wrap{height:210px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Историко-правовой проект</div>
+  <h1>История российской государственности</h1>
+  <p class="sub">От ранних княжеских объединений до современной Конституции. 30 ключевых дат, государственных преобразований и правовых памятников.</p>
+</header>
+<nav class="tools" aria-label="Инструменты ленты">
+  <input id="search" type="search" placeholder="Найти событие или дату…" aria-label="Поиск по событиям">
+  <select id="period" aria-label="Фильтр по эпохе">
+    <option value="all">Все эпохи</option>
+    <option value="early">Древняя Русь и раздробленность</option>
+    <option value="moscow">Московское государство</option>
+    <option value="empire">Российская империя</option>
+    <option value="modern">XX–XXI века</option>
+  </select>
+  <button id="theme" type="button" aria-label="Переключить тему">☾ Тёмная тема</button>
+</nav>
+<main>
+<p class="intro">Лента показывает, как менялись формы власти, территория государства, система управления и право. Изображения ведут на страницы файлов Wikimedia Commons, где можно посмотреть сведения об источнике и условиях использования.</p>
+<noscript><p class="intro">Лента ниже доступна для просмотра. Для поиска, фильтрации и смены темы откройте страницу в Safari или другом браузере с поддержкой JavaScript.</p></noscript>
+<div id="timeline">
+<div class="era" data-era="early">Древняя Русь и период раздробленности</div>
+<section class="timeline" data-era-grid="early">
+
+<article class="card" data-era="early" data-search="862 призвание рюрика летописная традиция связывает с этим событием начало княжеской династии рюриковичей. формирование устойчивой княжеской власти стало одним из этапов становления ранней русской государственности.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Rurik.jpg" alt="Рюрик и ранняя Русь" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">862</div>
+    <h2>Призвание Рюрика</h2>
+    <p class="desc">Летописная традиция связывает с этим событием начало княжеской династии Рюриковичей. Формирование устойчивой княжеской власти стало одним из этапов становления ранней русской государственности.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Rurik.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="882 объединение киева и новгорода князь олег установил контроль над киевом и объединил важнейшие центры восточных славян. киев стал политическим центром древнерусского государства.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Oleg_of_Novgorod.jpg" alt="Олег Вещий" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">882</div>
+    <h2>Объединение Киева и Новгорода</h2>
+    <p class="desc">Князь Олег установил контроль над Киевом и объединил важнейшие центры восточных славян. Киев стал политическим центром Древнерусского государства.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Oleg_of_Novgorod.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="911 договор руси с византией договор закрепил условия торговли и урегулировал отдельные вопросы отношений между русью и византийской империей. он относится к ранним письменным международно-правовым актам руси.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Radziwill_Chronicle.jpg" alt="Древнерусский договор и летопись" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">911</div>
+    <h2>Договор Руси с Византией</h2>
+    <p class="desc">Договор закрепил условия торговли и урегулировал отдельные вопросы отношений между Русью и Византийской империей. Он относится к ранним письменным международно-правовым актам Руси.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Radziwill_Chronicle.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="945 восстание древлян и гибель князя игоря восстание было связано с повторным сбором дани. после гибели игоря княгиня ольга провела преобразования в системе сбора дани, установив уроки и погосты.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Princess_Olga_by_Mikhail_Nesterov.jpg" alt="Княгиня Ольга" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">945</div>
+    <h2>Восстание древлян и гибель князя Игоря</h2>
+    <p class="desc">Восстание было связано с повторным сбором дани. После гибели Игоря княгиня Ольга провела преобразования в системе сбора дани, установив уроки и погосты.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Princess_Olga_by_Mikhail_Nesterov.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="988 крещение руси принятие христианства при князе владимире укрепило международные связи руси и повлияло на развитие культуры, письменности, церковной организации и права.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Крещение_Владимира_Святославича.jpg" alt="Крещение Владимира Святославича" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">988</div>
+    <h2>Крещение Руси</h2>
+    <p class="desc">Принятие христианства при князе Владимире укрепило международные связи Руси и повлияло на развитие культуры, письменности, церковной организации и права.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Крещение_Владимира_Святославича.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="ок. 1016–1054 формирование русской правды русская правда стала важнейшим письменным памятником древнерусского права. она регулировала вопросы собственности, обязательств, ответственности и судебных взысканий.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Russkaya_Pravda.jpg" alt="Страница древнерусской рукописи" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">ок. 1016–1054</div>
+    <h2>Формирование Русской Правды</h2>
+    <p class="desc">Русская Правда стала важнейшим письменным памятником древнерусского права. Она регулировала вопросы собственности, обязательств, ответственности и судебных взысканий.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Russkaya_Pravda.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="1097 любечский съезд князей князья договорились о принципе наследственного владения землями и необходимости совместной борьбы с внешними угрозами. решение закрепило политическую раздробленность руси.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lyubech_congress.jpg" alt="Любечский съезд" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1097</div>
+    <h2>Любечский съезд князей</h2>
+    <p class="desc">Князья договорились о принципе наследственного владения землями и необходимости совместной борьбы с внешними угрозами. Решение закрепило политическую раздробленность Руси.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Lyubech_congress.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="1136 утверждение республиканских порядков в новгороде изгнание князя всеволода мстиславича стало важным этапом формирования новгородской политической системы. значительную роль получили вече, посадник и другие выборные органы.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Novgorod_Kremlin.jpg" alt="Новгородский кремль" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1136</div>
+    <h2>Утверждение республиканских порядков в Новгороде</h2>
+    <p class="desc">Изгнание князя Всеволода Мстиславича стало важным этапом формирования новгородской политической системы. Значительную роль получили вече, посадник и другие выборные органы.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Novgorod_Kremlin.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="1237–1240 монгольское нашествие нашествие привело к разорению многих русских земель и установлению зависимости от орды. изменились условия сбора дани, внешней политики и организации княжеской власти.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Mongol_invasion_of_Rus.jpg" alt="Средневековый русский город" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1237–1240</div>
+    <h2>Монгольское нашествие</h2>
+    <p class="desc">Нашествие привело к разорению многих русских земель и установлению зависимости от Орды. Изменились условия сбора дани, внешней политики и организации княжеской власти.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Mongol_invasion_of_Rus.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="early" data-search="1380 куликовская битва победа войск дмитрия донского над силами мамая имела большое политическое и символическое значение и укрепила позиции москвы среди русских княжеств.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Battle_of_Kulikovo.jpg" alt="Куликовская битва" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1380</div>
+    <h2>Куликовская битва</h2>
+    <p class="desc">Победа войск Дмитрия Донского над силами Мамая имела большое политическое и символическое значение и укрепила позиции Москвы среди русских княжеств.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Battle_of_Kulikovo.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+</section>
+<div class="era" data-era="moscow">Московское государство</div>
+<section class="timeline" data-era-grid="moscow">
+
+<article class="card" data-era="moscow" data-search="1480 стояние на угре противостояние войск ивана iii и большой орды завершилось отходом ордынских сил. событие традиционно рассматривается как окончание ордынской зависимости.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Facial_Chronicle_-_b.16,_p._462_-_Great_standing_on_the_Ugra.jpg" alt="Миниатюра Лицевого летописного свода" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1480</div>
+    <h2>Стояние на Угре</h2>
+    <p class="desc">Противостояние войск Ивана III и Большой Орды завершилось отходом ордынских сил. Событие традиционно рассматривается как окончание ордынской зависимости.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Facial_Chronicle_-_b.16,_p._462_-_Great_standing_on_the_Ugra.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="moscow" data-search="1497 судебник ивана iii судебник стал общегосударственным законодательным актом, усилившим единообразие судебной практики. он ограничил переход крестьян определённым сроком вокруг юрьева дня.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sudebnik_1497.jpg" alt="Судебник 1497 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1497</div>
+    <h2>Судебник Ивана III</h2>
+    <p class="desc">Судебник стал общегосударственным законодательным актом, усилившим единообразие судебной практики. Он ограничил переход крестьян определённым сроком вокруг Юрьева дня.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Sudebnik_1497.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="moscow" data-search="1547 венчание ивана iv на царство принятие царского титула подчеркнуло усиление центральной власти и новый статус московского государя. это стало важным этапом развития самодержавной монархии.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/AvtografMakari.jpg" alt="Венчание Ивана IV" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1547</div>
+    <h2>Венчание Ивана IV на царство</h2>
+    <p class="desc">Принятие царского титула подчеркнуло усиление центральной власти и новый статус московского государя. Это стало важным этапом развития самодержавной монархии.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:AvtografMakari.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="moscow" data-search="1550 судебник ивана iv новый судебник развил нормы предыдущего законодательства, упорядочил деятельность суда и управления, а также усилил контроль центральной власти над местной администрацией.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sudebnik_1550.jpg" alt="Судебник 1550 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1550</div>
+    <h2>Судебник Ивана IV</h2>
+    <p class="desc">Новый Судебник развил нормы предыдущего законодательства, упорядочил деятельность суда и управления, а также усилил контроль центральной власти над местной администрацией.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Sudebnik_1550.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="moscow" data-search="1589 учреждение патриаршества учреждение патриаршества повысило статус русской церкви и укрепило самостоятельность её управления. патриарх стал высшим церковным иерархом в государстве.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Patriarch_Job_of_Moscow.jpg" alt="Патриаршество в России" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1589</div>
+    <h2>Учреждение патриаршества</h2>
+    <p class="desc">Учреждение патриаршества повысило статус Русской церкви и укрепило самостоятельность её управления. Патриарх стал высшим церковным иерархом в государстве.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Patriarch_Job_of_Moscow.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="moscow" data-search="1613 избрание михаила романова земский собор избрал михаила фёдоровича царём, положив начало династии романовых. это стало важным шагом к преодолению смутного времени и восстановлению центральной власти.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Election_of_Mikhail_Romanov.jpg" alt="Избрание Михаила Романова" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1613</div>
+    <h2>Избрание Михаила Романова</h2>
+    <p class="desc">Земский собор избрал Михаила Фёдоровича царём, положив начало династии Романовых. Это стало важным шагом к преодолению Смутного времени и восстановлению центральной власти.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Election_of_Mikhail_Romanov.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="moscow" data-search="1649 соборное уложение соборное уложение стало крупным систематизированным законодательным актом русского государства. оно закрепило бессрочный сыск беглых крестьян и подробно регулировало государственные и общественные отношения.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Sobornoye_Ulozheniye_1649.jpg" alt="Соборное уложение 1649 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1649</div>
+    <h2>Соборное уложение</h2>
+    <p class="desc">Соборное уложение стало крупным систематизированным законодательным актом Русского государства. Оно закрепило бессрочный сыск беглых крестьян и подробно регулировало государственные и общественные отношения.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Sobornoye_Ulozheniye_1649.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+</section>
+<div class="era" data-era="empire">Российская империя</div>
+<section class="timeline" data-era-grid="empire">
+
+<article class="card" data-era="empire" data-search="1721 провозглашение российской империи после победы в северной войне и заключения ништадтского мира россия была провозглашена империей, а пётр i принял титул императора.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Peter_I_(1672-1725).jpg" alt="Пётр I" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1721</div>
+    <h2>Провозглашение Российской империи</h2>
+    <p class="desc">После победы в Северной войне и заключения Ништадтского мира Россия была провозглашена империей, а Пётр I принял титул императора.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Peter_I_(1672-1725).jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="empire" data-search="1762 манифест о вольности дворянства манифест освободил дворян от обязательной государственной и военной службы. он изменил правовое положение сословия и стал частью политики укрепления дворянских привилегий.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Manifest_o_volnosti_dvoryanstva.jpg" alt="Манифест о вольности дворянства" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1762</div>
+    <h2>Манифест о вольности дворянства</h2>
+    <p class="desc">Манифест освободил дворян от обязательной государственной и военной службы. Он изменил правовое положение сословия и стал частью политики укрепления дворянских привилегий.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Manifest_o_volnosti_dvoryanstva.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="empire" data-search="1775 губернская реформа екатерины ii реформа изменила территориальное деление империи и систему местного управления. были расширены административные полномочия губернских учреждений и упорядочена работа местных органов.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Catherine_II_by_Dmitry_Levitzky.jpg" alt="Екатерина II" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1775</div>
+    <h2>Губернская реформа Екатерины II</h2>
+    <p class="desc">Реформа изменила территориальное деление империи и систему местного управления. Были расширены административные полномочия губернских учреждений и упорядочена работа местных органов.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Catherine_II_by_Dmitry_Levitzky.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="empire" data-search="1861 отмена крепостного права манифест александра ii освободил крестьян от личной зависимости. реформа изменила социально-правовой статус миллионов людей, хотя земельные и выкупные отношения сохраняли ограничения.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Emancipation_of_the_serfs_in_1861.jpg" alt="Объявление манифеста об освобождении крестьян" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1861</div>
+    <h2>Отмена крепостного права</h2>
+    <p class="desc">Манифест Александра II освободил крестьян от личной зависимости. Реформа изменила социально-правовой статус миллионов людей, хотя земельные и выкупные отношения сохраняли ограничения.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Emancipation_of_the_serfs_in_1861.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="empire" data-search="1864 судебная реформа судебные уставы ввели новые принципы судоустройства и процесса: независимость суда, гласность, состязательность, равенство сторон и суд присяжных по определённым категориям дел.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Russian_court_19th_century.jpg" alt="Судебная реформа 1864 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1864</div>
+    <h2>Судебная реформа</h2>
+    <p class="desc">Судебные уставы ввели новые принципы судоустройства и процесса: независимость суда, гласность, состязательность, равенство сторон и суд присяжных по определённым категориям дел.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Russian_court_19th_century.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="empire" data-search="1906 основные государственные законы российской империи в новой редакции основных государственных законов были определены полномочия императора и учреждений законодательной власти. документ закрепил основы дуалистической монархии после революции 1905 года.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Russian_State_Duma_1906.jpg" alt="Государственная дума Российской империи" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1906</div>
+    <h2>Основные государственные законы Российской империи</h2>
+    <p class="desc">В новой редакции Основных государственных законов были определены полномочия императора и учреждений законодательной власти. Документ закрепил основы дуалистической монархии после революции 1905 года.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Russian_State_Duma_1906.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+</section>
+<div class="era" data-era="modern">XX–XXI века</div>
+<section class="timeline" data-era-grid="modern">
+
+<article class="card" data-era="modern" data-search="1917 февральская и октябрьская революции в 1917 году монархия прекратила существование, а затем власть перешла к большевикам. произошла радикальная перестройка государственных институтов и правовой системы.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Moscow._(People_gathered_in_city_square)._Effect_of_the_Bolshevik_Revolution_LCCN2011647890.jpg" alt="Фотография революционных событий 1917 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1917</div>
+    <h2>Февральская и Октябрьская революции</h2>
+    <p class="desc">В 1917 году монархия прекратила существование, а затем власть перешла к большевикам. Произошла радикальная перестройка государственных институтов и правовой системы.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Moscow._(People_gathered_in_city_square)._Effect_of_the_Bolshevik_Revolution_LCCN2011647890.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="modern" data-search="1918 конституция рсфср первая конституция рсфср закрепила систему советов, основы государственного устройства и политико-правовые принципы нового советского государства.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Конституция_РСФСР_1918_года.jpg" alt="Первая Конституция РСФСР" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1918</div>
+    <h2>Конституция РСФСР</h2>
+    <p class="desc">Первая Конституция РСФСР закрепила систему Советов, основы государственного устройства и политико-правовые принципы нового советского государства.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Конституция_РСФСР_1918_года.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="modern" data-search="1922 образование ссср договор об образовании ссср объединил рсфср, украинскую, белорусскую и закавказскую советские республики в союзное государство. были заложены основы союзной системы органов власти.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/USSR_creation_1922.jpg" alt="Образование СССР" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1922</div>
+    <h2>Образование СССР</h2>
+    <p class="desc">Договор об образовании СССР объединил РСФСР, Украинскую, Белорусскую и Закавказскую советские республики в союзное государство. Были заложены основы союзной системы органов власти.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:USSR_creation_1922.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="modern" data-search="1936 конституция ссср конституция 1936 года изменила систему высших органов власти, закрепила союзное устройство и провозгласила широкий перечень прав граждан. практика реализации этих положений существенно отличалась от текста конституции.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/1936_Constitution_of_the_Soviet_Union.jpg" alt="Конституция СССР 1936 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1936</div>
+    <h2>Конституция СССР</h2>
+    <p class="desc">Конституция 1936 года изменила систему высших органов власти, закрепила союзное устройство и провозгласила широкий перечень прав граждан. Практика реализации этих положений существенно отличалась от текста Конституции.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:1936_Constitution_of_the_Soviet_Union.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="modern" data-search="1991 распад ссср прекращение существования ссср привело к образованию независимых государств и изменению всей системы публичной власти на постсоветском пространстве. российская федерация стала продолжателем ссср в ряде международно-правовых отношений.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Belavezha_Accords.jpg" alt="Беловежские соглашения" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1991</div>
+    <h2>Распад СССР</h2>
+    <p class="desc">Прекращение существования СССР привело к образованию независимых государств и изменению всей системы публичной власти на постсоветском пространстве. Российская Федерация стала продолжателем СССР в ряде международно-правовых отношений.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Belavezha_Accords.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="modern" data-search="1993 принятие конституции российской федерации конституция, принятая всенародным голосованием 12 декабря 1993 года, закрепила основы конституционного строя, права и свободы человека, федеративное устройство и систему разделения властей.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Constitution_of_Russia_1993.jpg" alt="Конституция Российской Федерации 1993 года" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">1993</div>
+    <h2>Принятие Конституции Российской Федерации</h2>
+    <p class="desc">Конституция, принятая всенародным голосованием 12 декабря 1993 года, закрепила основы конституционного строя, права и свободы человека, федеративное устройство и систему разделения властей.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Constitution_of_Russia_1993.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+
+<article class="card" data-era="modern" data-search="2020 поправки к конституции российской федерации поправки затронули организацию публичной власти, полномочия государственных органов и ряд конституционных положений. они стали крупнейшим пакетом изменений конституции после её принятия.">
+  <div class="photo-wrap">
+    <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Constitution_of_Russia_2020.jpg" alt="Текст Конституции Российской Федерации" loading="lazy" referrerpolicy="no-referrer">
+    <div class="photo-fallback">Изображение временно недоступно. Откройте источник изображения.</div>
+  </div>
+  <div class="content">
+    <div class="date">2020</div>
+    <h2>Поправки к Конституции Российской Федерации</h2>
+    <p class="desc">Поправки затронули организацию публичной власти, полномочия государственных органов и ряд конституционных положений. Они стали крупнейшим пакетом изменений Конституции после её принятия.</p>
+    <a class="source" href="https://commons.wikimedia.org/wiki/File:Constitution_of_Russia_2020.jpg" target="_blank" rel="noopener">Источник изображения ↗</a>
+  </div>
+</article>
+</section>
+</div>
+</main>
+<footer>Учебный материал по истории российской государственности. Изображения загружаются с Wikimedia Commons; для просмотра требуется подключение к интернету.</footer>
+<script>
+const events = [{"date": "862", "title": "Призвание Рюрика", "desc": "Летописная традиция связывает с этим событием начало княжеской династии Рюриковичей. Формирование устойчивой княжеской власти стало одним из этапов становления ранней русской государственности.", "alt": "Рюрик и ранняя Русь", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Rurik.jpg", "source": "https://commons.wikimedia.org/wiki/File:Rurik.jpg"}, {"date": "882", "title": "Объединение Киева и Новгорода", "desc": "Князь Олег установил контроль над Киевом и объединил важнейшие центры восточных славян. Киев стал политическим центром Древнерусского государства.", "alt": "Олег Вещий", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Oleg_of_Novgorod.jpg", "source": "https://commons.wikimedia.org/wiki/File:Oleg_of_Novgorod.jpg"}, {"date": "911", "title": "Договор Руси с Византией", "desc": "Договор закрепил условия торговли и урегулировал отдельные вопросы отношений между Русью и Византийской империей. Он относится к ранним письменным международно-правовым актам Руси.", "alt": "Древнерусский договор и летопись", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Radziwill_Chronicle.jpg", "source": "https://commons.wikimedia.org/wiki/File:Radziwill_Chronicle.jpg"}, {"date": "945", "title": "Восстание древлян и гибель князя Игоря", "desc": "Восстание было связано с повторным сбором дани. После гибели Игоря княгиня Ольга провела преобразования в системе сбора дани, установив уроки и погосты.", "alt": "Княгиня Ольга", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Princess_Olga_by_Mikhail_Nesterov.jpg", "source": "https://commons.wikimedia.org/wiki/File:Princess_Olga_by_Mikhail_Nesterov.jpg"}, {"date": "988", "title": "Крещение Руси", "desc": "Принятие христианства при князе Владимире укрепило международные связи Руси и повлияло на развитие культуры, письменности, церковной организации и права.", "alt": "Крещение Владимира Святославича", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Крещение_Владимира_Святославича.jpg", "source": "https://commons.wikimedia.org/wiki/File:Крещение_Владимира_Святославича.jpg"}, {"date": "ок. 1016–1054", "title": "Формирование Русской Правды", "desc": "Русская Правда стала важнейшим письменным памятником древнерусского права. Она регулировала вопросы собственности, обязательств, ответственности и судебных взысканий.", "alt": "Страница древнерусской рукописи", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Russkaya_Pravda.jpg", "source": "https://commons.wikimedia.org/wiki/File:Russkaya_Pravda.jpg"}, {"date": "1097", "title": "Любечский съезд князей", "desc": "Князья договорились о принципе наследственного владения землями и необходимости совместной борьбы с внешними угрозами. Решение закрепило политическую раздробленность Руси.", "alt": "Любечский съезд", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Lyubech_congress.jpg", "source": "https://commons.wikimedia.org/wiki/File:Lyubech_congress.jpg"}, {"date": "1136", "title": "Утверждение республиканских порядков в Новгороде", "desc": "Изгнание князя Всеволода Мстиславича стало важным этапом формирования новгородской политической системы. Значительную роль получили вече, посадник и другие выборные органы.", "alt": "Новгородский кремль", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Novgorod_Kremlin.jpg", "source": "https://commons.wikimedia.org/wiki/File:Novgorod_Kremlin.jpg"}, {"date": "1237–1240", "title": "Монгольское нашествие", "desc": "Нашествие привело к разорению многих русских земель и установлению зависимости от Орды. Изменились условия сбора дани, внешней политики и организации княжеской власти.", "alt": "Средневековый русский город", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Mongol_invasion_of_Rus.jpg", "source": "https://commons.wikimedia.org/wiki/File:Mongol_invasion_of_Rus.jpg"}, {"date": "1380", "title": "Куликовская битва", "desc": "Победа войск Дмитрия Донского над силами Мамая имела большое политическое и символическое значение и укрепила позиции Москвы среди русских княжеств.", "alt": "Куликовская битва", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Battle_of_Kulikovo.jpg", "source": "https://commons.wikimedia.org/wiki/File:Battle_of_Kulikovo.jpg"}, {"date": "1480", "title": "Стояние на Угре", "desc": "Противостояние войск Ивана III и Большой Орды завершилось отходом ордынских сил. Событие традиционно рассматривается как окончание ордынской зависимости.", "alt": "Миниатюра Лицевого летописного свода", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Facial_Chronicle_-_b.16,_p._462_-_Great_standing_on_the_Ugra.jpg", "source": "https://commons.wikimedia.org/wiki/File:Facial_Chronicle_-_b.16,_p._462_-_Great_standing_on_the_Ugra.jpg"}, {"date": "1497", "title": "Судебник Ивана III", "desc": "Судебник стал общегосударственным законодательным актом, усилившим единообразие судебной практики. Он ограничил переход крестьян определённым сроком вокруг Юрьева дня.", "alt": "Судебник 1497 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Sudebnik_1497.jpg", "source": "https://commons.wikimedia.org/wiki/File:Sudebnik_1497.jpg"}, {"date": "1547", "title": "Венчание Ивана IV на царство", "desc": "Принятие царского титула подчеркнуло усиление центральной власти и новый статус московского государя. Это стало важным этапом развития самодержавной монархии.", "alt": "Венчание Ивана IV", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/AvtografMakari.jpg", "source": "https://commons.wikimedia.org/wiki/File:AvtografMakari.jpg"}, {"date": "1550", "title": "Судебник Ивана IV", "desc": "Новый Судебник развил нормы предыдущего законодательства, упорядочил деятельность суда и управления, а также усилил контроль центральной власти над местной администрацией.", "alt": "Судебник 1550 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Sudebnik_1550.jpg", "source": "https://commons.wikimedia.org/wiki/File:Sudebnik_1550.jpg"}, {"date": "1589", "title": "Учреждение патриаршества", "desc": "Учреждение патриаршества повысило статус Русской церкви и укрепило самостоятельность её управления. Патриарх стал высшим церковным иерархом в государстве.", "alt": "Патриаршество в России", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Patriarch_Job_of_Moscow.jpg", "source": "https://commons.wikimedia.org/wiki/File:Patriarch_Job_of_Moscow.jpg"}, {"date": "1613", "title": "Избрание Михаила Романова", "desc": "Земский собор избрал Михаила Фёдоровича царём, положив начало династии Романовых. Это стало важным шагом к преодолению Смутного времени и восстановлению центральной власти.", "alt": "Избрание Михаила Романова", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Election_of_Mikhail_Romanov.jpg", "source": "https://commons.wikimedia.org/wiki/File:Election_of_Mikhail_Romanov.jpg"}, {"date": "1649", "title": "Соборное уложение", "desc": "Соборное уложение стало крупным систематизированным законодательным актом Русского государства. Оно закрепило бессрочный сыск беглых крестьян и подробно регулировало государственные и общественные отношения.", "alt": "Соборное уложение 1649 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Sobornoye_Ulozheniye_1649.jpg", "source": "https://commons.wikimedia.org/wiki/File:Sobornoye_Ulozheniye_1649.jpg"}, {"date": "1721", "title": "Провозглашение Российской империи", "desc": "После победы в Северной войне и заключения Ништадтского мира Россия была провозглашена империей, а Пётр I принял титул императора.", "alt": "Пётр I", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Peter_I_(1672-1725).jpg", "source": "https://commons.wikimedia.org/wiki/File:Peter_I_(1672-1725).jpg"}, {"date": "1762", "title": "Манифест о вольности дворянства", "desc": "Манифест освободил дворян от обязательной государственной и военной службы. Он изменил правовое положение сословия и стал частью политики укрепления дворянских привилегий.", "alt": "Манифест о вольности дворянства", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Manifest_o_volnosti_dvoryanstva.jpg", "source": "https://commons.wikimedia.org/wiki/File:Manifest_o_volnosti_dvoryanstva.jpg"}, {"date": "1775", "title": "Губернская реформа Екатерины II", "desc": "Реформа изменила территориальное деление империи и систему местного управления. Были расширены административные полномочия губернских учреждений и упорядочена работа местных органов.", "alt": "Екатерина II", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Catherine_II_by_Dmitry_Levitzky.jpg", "source": "https://commons.wikimedia.org/wiki/File:Catherine_II_by_Dmitry_Levitzky.jpg"}, {"date": "1861", "title": "Отмена крепостного права", "desc": "Манифест Александра II освободил крестьян от личной зависимости. Реформа изменила социально-правовой статус миллионов людей, хотя земельные и выкупные отношения сохраняли ограничения.", "alt": "Объявление манифеста об освобождении крестьян", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Emancipation_of_the_serfs_in_1861.jpg", "source": "https://commons.wikimedia.org/wiki/File:Emancipation_of_the_serfs_in_1861.jpg"}, {"date": "1864", "title": "Судебная реформа", "desc": "Судебные уставы ввели новые принципы судоустройства и процесса: независимость суда, гласность, состязательность, равенство сторон и суд присяжных по определённым категориям дел.", "alt": "Судебная реформа 1864 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Russian_court_19th_century.jpg", "source": "https://commons.wikimedia.org/wiki/File:Russian_court_19th_century.jpg"}, {"date": "1906", "title": "Основные государственные законы Российской империи", "desc": "В новой редакции Основных государственных законов были определены полномочия императора и учреждений законодательной власти. Документ закрепил основы дуалистической монархии после революции 1905 года.", "alt": "Государственная дума Российской империи", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Russian_State_Duma_1906.jpg", "source": "https://commons.wikimedia.org/wiki/File:Russian_State_Duma_1906.jpg"}, {"date": "1917", "title": "Февральская и Октябрьская революции", "desc": "В 1917 году монархия прекратила существование, а затем власть перешла к большевикам. Произошла радикальная перестройка государственных институтов и правовой системы.", "alt": "Фотография революционных событий 1917 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Moscow._(People_gathered_in_city_square)._Effect_of_the_Bolshevik_Revolution_LCCN2011647890.jpg", "source": "https://commons.wikimedia.org/wiki/File:Moscow._(People_gathered_in_city_square)._Effect_of_the_Bolshevik_Revolution_LCCN2011647890.jpg"}, {"date": "1918", "title": "Конституция РСФСР", "desc": "Первая Конституция РСФСР закрепила систему Советов, основы государственного устройства и политико-правовые принципы нового советского государства.", "alt": "Первая Конституция РСФСР", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Конституция_РСФСР_1918_года.jpg", "source": "https://commons.wikimedia.org/wiki/File:Конституция_РСФСР_1918_года.jpg"}, {"date": "1922", "title": "Образование СССР", "desc": "Договор об образовании СССР объединил РСФСР, Украинскую, Белорусскую и Закавказскую советские республики в союзное государство. Были заложены основы союзной системы органов власти.", "alt": "Образование СССР", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/USSR_creation_1922.jpg", "source": "https://commons.wikimedia.org/wiki/File:USSR_creation_1922.jpg"}, {"date": "1936", "title": "Конституция СССР", "desc": "Конституция 1936 года изменила систему высших органов власти, закрепила союзное устройство и провозгласила широкий перечень прав граждан. Практика реализации этих положений существенно отличалась от текста Конституции.", "alt": "Конституция СССР 1936 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/1936_Constitution_of_the_Soviet_Union.jpg", "source": "https://commons.wikimedia.org/wiki/File:1936_Constitution_of_the_Soviet_Union.jpg"}, {"date": "1991", "title": "Распад СССР", "desc": "Прекращение существования СССР привело к образованию независимых государств и изменению всей системы публичной власти на постсоветском пространстве. Российская Федерация стала продолжателем СССР в ряде международно-правовых отношений.", "alt": "Беловежские соглашения", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Belavezha_Accords.jpg", "source": "https://commons.wikimedia.org/wiki/File:Belavezha_Accords.jpg"}, {"date": "1993", "title": "Принятие Конституции Российской Федерации", "desc": "Конституция, принятая всенародным голосованием 12 декабря 1993 года, закрепила основы конституционного строя, права и свободы человека, федеративное устройство и систему разделения властей.", "alt": "Конституция Российской Федерации 1993 года", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Constitution_of_Russia_1993.jpg", "source": "https://commons.wikimedia.org/wiki/File:Constitution_of_Russia_1993.jpg"}, {"date": "2020", "title": "Поправки к Конституции Российской Федерации", "desc": "Поправки затронули организацию публичной власти, полномочия государственных органов и ряд конституционных положений. Они стали крупнейшим пакетом изменений Конституции после её принятия.", "alt": "Текст Конституции Российской Федерации", "img": "https://commons.wikimedia.org/wiki/Special:FilePath/Constitution_of_Russia_2020.jpg", "source": "https://commons.wikimedia.org/wiki/File:Constitution_of_Russia_2020.jpg"}];
+const groups = [
+  {key:"early",name:"Древняя Русь и период раздробленности",range:[0,9]},
+  {key:"moscow",name:"Московское государство",range:[10,16]},
+  {key:"empire",name:"Российская империя",range:[17,22]},
+  {key:"modern",name:"XX–XXI века",range:[23,29]}
+];
+const root=document.getElementById('timeline');
+function render(){
+ const q=document.getElementById('search').value.trim().toLowerCase();
+ const p=document.getElementById('period').value;
+ let visible=0;
+ document.querySelectorAll('#timeline .card').forEach(card=>{
+   const matchText=card.dataset.search.includes(q);
+   const matchPeriod=p==='all'||card.dataset.era===p;
+   const show=matchText&&matchPeriod;
+   card.classList.toggle('hidden',!show);
+   if(show) visible++;
+ });
+ document.querySelectorAll('#timeline [data-era-grid]').forEach(grid=>{
+   const hasVisible=[...grid.querySelectorAll('.card')].some(card=>!card.classList.contains('hidden'));
+   grid.classList.toggle('hidden',!hasVisible);
+   const heading=document.querySelector('#timeline .era[data-era="'+grid.dataset.eraGrid+'"]');
+   if(heading) heading.classList.toggle('hidden',!hasVisible);
+ });
+ let empty=document.getElementById('empty-result');
+ if(!empty){
+   empty=document.createElement('p');empty.id='empty-result';empty.className='intro';
+   empty.textContent='По вашему запросу ничего не найдено.';
+   root.appendChild(empty);
+ }
+ empty.classList.toggle('hidden',visible!==0);
+}
+document.querySelectorAll('.photo-wrap img').forEach(img=>{
+ img.addEventListener('error',()=>{
+   img.style.display='none';
+   const fallback=img.parentElement.querySelector('.photo-fallback');
+   if(fallback) fallback.style.display='flex';
+ });
+});
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('period').addEventListener('change',render);
+const themeBtn=document.getElementById('theme');
+themeBtn.addEventListener('click',()=>{
+ document.documentElement.classList.toggle('dark');
+ const dark=document.documentElement.classList.contains('dark');
+ themeBtn.textContent=dark?'☀ Светлая тема':'☾ Тёмная тема';
+});
+render();
+</script>
+</body>
+</html>
